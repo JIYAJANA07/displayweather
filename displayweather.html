@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather Widget</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .widget {
+      background: white;
+      padding: 20px;
+      width: 260px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 8px;
+      background: #0077ff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .temp {
+      font-size: 28px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="widget">
+    <h3>🌤️ Weather Widget</h3>
+    <input type="text" id="city" placeholder="Enter city">
+    <button onclick="getWeather()">Check Weather</button>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("city").value.trim();
+      const output = document.getElementById("output");
+
+      if (!city) {
+        output.innerHTML = "❌ Enter a city";
+        return;
+      }
+
+      // City → Lat Long
+      const geoUrl =
+        `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1`;
+
+      const geoRes = await fetch(geoUrl);
+      const geoData = await geoRes.json();
+
+      if (!geoData.results) {
+        output.innerHTML = "City not found ❌";
+        return;
+      }
+
+      const { latitude, longitude } = geoData.results[0];
+
+
+      const weatherUrl =
+        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`;
+
+      const weatherRes = await fetch(weatherUrl);
+      const weatherData = await weatherRes.json();
+
+      output.innerHTML = `
+        <div class="temp">
+          🌡️ ${weatherData.current_weather.temperature}°C
+        </div>
+        <p>📍 ${city}</p>
+      `;
+    }
+  </script>
+
+</body>
+</html>
